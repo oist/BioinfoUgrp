@@ -19,7 +19,7 @@ Lastly, let's install the latest tidyverse, as everybody wants it.
 
 Then build the image:
 
-    singularity build --fakeroot RStudio_2026.08.2-200_R_4.6.1.sif Singularity.def
+    singularity build --fakeroot RStudio_2026.11.0-203_R_4.6.2.sif Singularity.def
 
 ## Technical details
 
@@ -71,7 +71,7 @@ prepend_path("PATH", apphome.."/")
 ### Generate scripts
 
 ```
-VERSION=2026.08.2-200_R_4.6.1
+VERSION=2026.11.0-203_R_4.6.2
 BASE=/bucket/BioinfoUgrp/Other/RStudio_server/$VERSION
 IMAGE=$BASE/RStudio_${VERSION}.sif
 

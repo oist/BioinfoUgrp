@@ -57,7 +57,7 @@ R_LIBS_USER="~/R/library/R_4.6_for_RStudio_Singularity"
 
 Once a year, a new major release of R requires reinstalling your packages.
 To keep using the same version, load the module with its version, for
-instance `Other/RStudio_server/2026.08.2-200_R_4.6.1`; `ml av RStudio_server`
+instance `Other/RStudio_server/2026.11.0-203_R_4.6.1`; `ml av RStudio_server`
 lists the versions.
 
 ## RStudio Desktop
@@ -68,9 +68,9 @@ copying the image from `/bucket/BioinfoUgrp/Other/RStudio_server/<version>/`:
 
 ```
 # On your own computer, not on Deigo:
-singularity exec --bind $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY:/run/user/$(id -u)/$WAYLAND_DISPLAY  ./RStudio_2026.08.2-200_R_4.6.1.sif rstudio
+singularity exec --bind $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY:/run/user/$(id -u)/$WAYLAND_DISPLAY  ./RStudio_2026.11.0-203_R_4.6.2.sif rstudio
 # Or if you want to share your SSH agent:
-singularity exec --bind $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY:/run/user/$(id -u)/$WAYLAND_DISPLAY --bind $SSH_AUTH_SOCK:/ssh-agent --env SSH_AUTH_SOCK=/ssh-agent ./RStudio_2026.08.2-200_R_4.6.1.sif rstudio
+singularity exec --bind $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY:/run/user/$(id -u)/$WAYLAND_DISPLAY --bind $SSH_AUTH_SOCK:/ssh-agent --env SSH_AUTH_SOCK=/ssh-agent ./RStudio_2026.11.0-203_R_4.6.2.sif rstudio
 ```
 
 ## Rscript
