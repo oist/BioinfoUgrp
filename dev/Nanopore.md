@@ -19,6 +19,10 @@ Example command to build the image:
  - Homepage: <https://github.com/nanoporetech/dorado>
  - License: Oxford Nanopore Technologies PLC. Public License Version 1.0
  - Template module file: [Dorado.tcl](../NanoporeModules/Dorado.tcl)
+ - Keep version 0.9.6, the last one that reads FAST5 files and has R9.4.1
+   models.  Its binary needs glibc 2.29 (`GLIBC_2.29`, `GLIBCXX_3.4.26`),
+   newer than on Saion's V100 nodes; users run it in a Debian 12 image
+   (see the [user page](../NanoporeModules/README.md)).
  - Update instructions:
 
 ```
