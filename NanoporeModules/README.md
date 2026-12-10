@@ -30,20 +30,68 @@ names and the versions with `module avail`.
 
 Dorado does not work with the P100 GPUs, so use the V100 (or A100)
 partitions.  These partitions require an application to SCDA; see
-[the Saion system](https://scda-guide.oist.jp/saion-system.html).
+[the Saion system](https://scda-guide.oist.jp/saion-system.html).  If your
+account has the former `gpu` partition, which holds both P100 and V100
+nodes, request a V100 with `--partition=gpu --gres=gpu:v100:1`.
 
 ```bash
 module load bioinfo-ugrp-modules
 module load Dorado
 ls $DORADO_MODELS                                      # available models
 srun -p gpu-v100 -t 0-01:00:00 dorado basecaller -h    # help
-srun -p gpu-v100 --gres gpu:1 -c 8 --mem 20G -t 2-00:00:00 \
-  dorado basecaller $DORADO_MODELS/<model> <directory of POD5 or FAST5 files> > calls.bam
 ```
 
-For long runs, put these commands in a batch script that starts with
-`#!/bin/bash -l` (see
+Basecall in a batch script submitted with `sbatch` (see
 [Using modules in Slurm jobs](../README.md#using-modules-in-slurm-jobs)).
+On Saion, the script must start with `#!/bin/bash -l`.
+
+```bash
+#!/bin/bash -l
+#SBATCH --partition=gpu-v100
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=20G
+#SBATCH --time=2-00:00:00
+
+module load bioinfo-ugrp-modules
+module load Dorado
+dorado basecaller --recursive $DORADO_MODELS/<model> <directory of POD5 files> > /work/YourUnitU/calls.bam
+```
+
+The output is unaligned BAM.  `--emit-fastq` gives FASTQ instead, without
+modified-base calls or move tables.
+
+### Older data: R9.4.1 flow cells and FAST5 files
+
+Since version 1.0, Dorado reads only POD5 files and has no R9.4.1 models;
+version 0.9.6 is the last one that supports both
+([release notes of 1.0.0](https://github.com/nanoporetech/dorado/releases/tag/v1.0.0)).
+`module avail Dorado` lists the installed versions.  The R9.4.1 models are
+the `dna_r9.4.1_*` directories of `$DORADO_MODELS`; give the model as a
+path, because Dorado cannot select one for FAST5 input.  Reading FAST5
+files is slow; converting them first with `pod5 convert fast5` (module
+`pod5`) is optional.
+
+Dorado 0.9.6 needs a newer C library than the one on the V100 nodes, and
+stops there with ``version `GLIBC_2.29' not found``.  Run it in a Debian 12
+Singularity image, which provides that library.  `--nv` gives the container
+the GPUs and the host's NVIDIA driver (Dorado brings its own CUDA
+libraries), and `-B /bucket` makes the Dorado installation, the models and
+your data visible in it.  Pull the image once, on a login node:
+
+```bash
+module load singularity
+singularity pull ~/debian_bookworm.sif docker://debian:bookworm
+```
+
+Then replace the last two lines of the batch script with:
+
+```bash
+module load Dorado/0.9.6
+module load singularity
+singularity exec --nv -B /bucket ~/debian_bookworm.sif \
+  dorado basecaller --recursive $DORADO_MODELS/dna_r9.4.1_e8_sup@v3.6 <directory of FAST5 files> > /work/YourUnitU/calls.bam
+```
 
 ## Guppy and Rerio (legacy)
 
